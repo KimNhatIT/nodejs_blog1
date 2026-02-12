@@ -19,20 +19,13 @@
   "type": "commonjs",
   "main": "src/index.js",
   "scripts": {
-    "beautiful": "lint-staged",
     "start": "nodemon --inspect src/index.js",
     "watch": "sass --watch src/resources/scss:src/public/css",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"No test specified\" && exit 0",
+    "prepare": "husky"
   },
-  "lint-staged":{
- "src/**/*.{js,json,scss}":"prettier --single-quote --trailing-comma all --tab-width 4 --write"
-  },
-  "husky":{
-    "hooks":{
-      "pre-commit":"npm test",
-      "pre-push": "npm test",
-      "...": "..."
-    }
+  "lint-staged": {
+    "src/**/*.{js,json,scss}": "prettier --write"
   },
   "dependencies": {
     "express": "^5.2.1",
