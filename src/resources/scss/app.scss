@@ -1,5 +1,8 @@
 @use 'variables';
 
-h1 {
-    color: variables.$red-color;
+.card-course-item {
+    margin-top: 16px;
+}
+.checkbox-select-all-options {
+    width: 120px;
 }

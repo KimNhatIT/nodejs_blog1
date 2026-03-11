@@ -1,0 +1,165 @@
+<form class="mt-4" name="container-form" method="POST" action="/courses/handle-form-restore?_method=PATCH">
+    <div>
+        <h3>khóa học đã xóa</h3>
+        <a href="/me/stored/courses">Danh sách khóa học</a>
+        <div class="mt-4 d-flex align-items-center">
+
+
+            <select class="form-select form-select-sm w-auto me-2 checkbox-select-all-options" name="action"
+                required="required">
+                <option value="">-- Chọn hành động --</option>
+                <option value="restore">Khôi phục</option>
+            </select>
+
+            <button class="btn btn-primary btn-sm check-all-submit-btn " disabled="disabled">Thực hiện</button>
+        </div>
+
+    </div>
+    <table class="table mt-4">
+        <thead>
+            <tr>
+                <th scope="col">
+                    <div class="form-check me-2">
+                        <input class="form-check-input" type="checkbox" id="checkbox-all">
+                        <label class="form-check-label" for="checkbox-all">
+                            Chọn tất cả
+                        </label>
+                    </div>
+
+                </th>
+                <th scope="col">
+                    ID
+                    {{{sortable '_id' _sort}}}
+                </th>
+                <th scope="col">
+                    Tên khóa học
+                    {{{sortable 'name' _sort}}}
+                </th>
+                <th scope="col">
+                    Trình độ
+                    {{{sortable 'level' _sort}}}
+                </th>
+                <th scope="col">
+                    Thời gian tạo
+                    {{{sortable 'createdAt' _sort}}}
+                </th>
+                <th scope="col">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each courses}}
+            <tr>
+                <td>
+                    <div class="form-check me-2">
+                        <input class="form-check-input" type="checkbox" name="courseIds[]" value="{{this._id}}">
+
+                        </label>
+                    </div>
+                </td>
+                <th scope="row">{{this._id}}</th>
+                <td>{{this.name}}</td>
+                <td>{{this.level}}</td>
+                <td>{{this.deletedAt}}</td>
+                <td>
+                    <a href="" class="btn btn-link btn-restore" data-id="{{this._id}}">Khôi phục</a>
+                    <a href="" class="btn btn-link" data-toggle="modal" data-id="{{this._id}}"
+                        data-bs-target="#delete-course-modal">Xóa vĩnh viễn</a>
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="5" class="text-center">
+                    Thùng rác trống.
+                    <a href="/me/stored/courses">Dánh sách khóa học</a>
+                </td>
+            </tr>
+            {{/each}}
+
+        </tbody>
+    </table>
+</form>
+
+{{!-- Confirm delete course --}}
+<div id="delete-course-modal" class="modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xóa khóa học</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Hành động này không thể khôi phục. Bạn vẫn muốn xóa khóa học này?</p>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-delete-course" type="button" class="btn btn-danger">Xóa bỏ</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<form name="delete-course-form" method="POST" action=""></form>
+<form name="restore-course-form" method="POST" action=""></form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        var courseId;
+        var deleteForm = document.forms['delete-course-form'];
+        var restoreForm = document.forms['restore-course-form'];
+        var deleteModal = document.getElementById('delete-course-modal');
+        var btnDeleteCourse = document.getElementById('btn-delete-course');
+        var restoreBtn = $('.btn-restore');
+        var checkboxAll = $('#checkbox-all');
+        var courseItemCheckbox = $('input[name="courseIds[]"]')
+        var checkAllSubmitBtn = $('.check-all-submit-btn')
+
+        // Khi modal được mở
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            courseId = button.getAttribute('data-id');
+        });
+
+        // Khi bấm nút Xóa bỏ
+        btnDeleteCourse.onclick = function () {
+            deleteForm.action = '/courses/' + courseId + '/force?_method=DELETE';
+            deleteForm.submit();
+        };
+        restoreBtn.click(function (e) {
+            e.preventDefault();
+
+            var courseId = $(this).data('id');
+            restoreForm.action = '/courses/' + courseId + '/restore?_method=PATCH';
+            restoreForm.submit();
+        })
+        //Khi checkboxAll changed
+        checkboxAll.change(function () {
+            var isCheckedAll = $(this).prop('checked');
+            courseItemCheckbox.prop('checked', isCheckedAll);
+            renderCheckAllSubmitBtn()
+        });
+        //Course item checkbox change
+        courseItemCheckbox.change(function () {
+            var isCheckedAll = courseItemCheckbox.length === $('input[name="courseIds[]"]:checked').length;
+            checkboxAll.prop('checked', isCheckedAll);
+            renderCheckAllSubmitBtn()
+        })
+        //Check all submit button clicked
+        checkAllSubmitBtn.click(function (e) {
+            if ($(this).hasClass('disabled')) {
+                e.preventDefault();
+            }
+        })
+        //Re-render check all submit button
+        function renderCheckAllSubmitBtn() {
+            var checkedCount = $('input[name="courseIds[]"]:checked').length;
+            if (checkedCount > 0) {
+                checkAllSubmitBtn.attr('disabled', false)
+            } else {
+                checkAllSubmitBtn.attr('disabled', true)
+            }
+
+        }
+    });
+</script>
